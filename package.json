@@ -1,0 +1,12 @@
+{
+  "name": "ytdownloader",
+  "version": "1.0.0",
+  "description": "YouTube shorts and long videos downloader tool",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

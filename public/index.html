@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Downloader Hub</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Backdrop Glow Orbs -->
+  <div class="orb orb-red"></div>
+  <div class="orb orb-purple"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="logo-area">
+      <span class="logo-icon">📺</span>
+      <h1>YT Media Downloader</h1>
+    </div>
+  </header>
+
+  <!-- Main Grid Layout -->
+  <main class="dashboard-grid">
+    
+    <!-- Input Panel Card -->
+    <section class="card input-card">
+      <div class="card-body">
+        <h2>Enter YouTube URL</h2>
+        <p class="subtitle">Supports Shorts, Music Videos, and full-length YouTube uploads</p>
+        
+        <form id="download-form" class="url-form">
+          <div class="input-group">
+            <input type="url" id="video-url" placeholder="Paste YouTube link here..." required autocomplete="off">
+            <button type="button" id="analyze-btn" class="btn btn-secondary">Analyze</button>
+          </div>
+
+          <div class="options-row">
+            <div class="option-field">
+              <label for="format-select">Download Format</label>
+              <select id="format-select">
+                <option value="best">Best Quality (Highest Available)</option>
+                <option value="1080">1080p Full HD (MP4)</option>
+                <option value="720">720p HD (MP4)</option>
+                <option value="480">480p SD (MP4)</option>
+                <option value="mp3">Audio Only (MP3)</option>
+              </select>
+            </div>
+            <button type="submit" id="download-btn" class="btn btn-primary btn-large" disabled>Download Now</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Status / Progress Card -->
+    <section class="card status-card hidden" id="status-card">
+      <div class="card-header">
+        <div class="header-title">
+          <span>⚡</span>
+          <h2>Processing Video</h2>
+        </div>
+        <div class="status-badge" id="download-status">Starting...</div>
+      </div>
+      <div class="card-body">
+        <!-- Metadata Preview -->
+        <div class="preview-layout" id="preview-layout">
+          <img id="video-thumbnail" src="" alt="Thumbnail" class="thumbnail-img">
+          <div class="video-details">
+            <h3 id="video-title">Extracting title...</h3>
+            <p class="meta-item">Uploader: <span id="video-uploader">N/A</span></p>
+            <p class="meta-item">Duration: <span id="video-duration">0:00</span></p>
+          </div>
+        </div>
+
+        <!-- Download Metrics -->
+        <div class="progress-section hidden" id="progress-section">
+          <div class="metrics-row">
+            <div>Speed: <strong id="metric-speed">0 MiB/s</strong></div>
+            <div>File Size: <strong id="metric-size">N/A</strong></div>
+            <div>ETA: <strong id="metric-eta">00:00</strong></div>
+          </div>
+          
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="progress-bar-fill"></div>
+          </div>
+          <div class="progress-percent" id="metric-percent">0%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Downloads History Card -->
+    <section class="card history-card">
+      <div class="card-header">
+        <div class="header-title">
+          <span>📥</span>
+          <h2>Download History</h2>
+        </div>
+      </div>
+      <div class="card-body scrollable-body">
+        <div class="downloads-container">
+          <ul class="downloads-list" id="downloads-list">
+            <li class="empty-list-message">No videos downloaded yet. Paste a link above to start!</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Video Playback Modal -->
+  <div class="modal hidden" id="video-modal">
+    <div class="modal-content">
+      <span class="close-modal" id="close-modal">&times;</span>
+      <h3 id="modal-video-title">Watch Downloaded Video</h3>
+      <div class="video-player-container">
+        <video id="html5-video-player" controls></video>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>YouTube Media Downloader • Fast, Local & Safe Extraction</p>
+  </footer>
+
+</body>
+</html>
