@@ -4,10 +4,23 @@ const path = require('path');
 const fs = require('fs');
 
 const app = express();
-const PORT = 4000;
+const PORT = process.env.PORT || 4000;
+
+// Enable CORS so the Hostinger frontend can query this server
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  next();
+});
 
 const DOWNLOADS_DIR = path.join(__dirname, 'public', 'downloads');
-const YTDLP_PATH = path.join(__dirname, '..', 'yt-dlp.exe');
+
+// Dynamic yt-dlp resolver (Linux binary downloaded automatically or built-in, otherwise falls back to local binary)
+let YTDLP_PATH = path.join(__dirname, 'yt-dlp'); 
+if (process.platform === 'win32') {
+  YTDLP_PATH = path.join(__dirname, '..', 'yt-dlp.exe');
+}
 
 if (!fs.existsSync(DOWNLOADS_DIR)) {
   fs.mkdirSync(DOWNLOADS_DIR, { recursive: true });
@@ -27,7 +40,9 @@ app.get('/api/events', (req, res) => {
   res.writeHead(200, {
     'Content-Type': 'text/event-stream',
     'Cache-Control': 'no-cache',
-    'Connection': 'keep-alive'
+    'Connection': 'keep-alive',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Origin, X-Requested-With, Content-Type, Accept'
   });
   res.write('\n');
 

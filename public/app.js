@@ -55,6 +55,9 @@ function setupEventListeners() {
   });
 }
 
+// API Base URL for Render Backend
+const API_BASE = 'https://ytdownloader-yby3.onrender.com';
+
 // Fetch Video Details prior to download
 async function analyzeVideo() {
   const url = videoUrlInput.value.trim();
@@ -78,7 +81,7 @@ async function analyzeVideo() {
   downloadStatus.textContent = 'Connecting...';
 
   try {
-    const res = await fetch('/api/info', {
+    const res = await fetch(`${API_BASE}/api/info`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url })
@@ -140,7 +143,7 @@ async function startDownload(e) {
   downloadStatus.textContent = 'Downloading...';
 
   try {
-    const res = await fetch('/api/download', {
+    const res = await fetch(`${API_BASE}/api/download`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url, format })
@@ -163,7 +166,7 @@ async function startDownload(e) {
 
 // Setup SSE listener for Real-time download progress updates
 function setupSSE() {
-  eventSource = new EventSource('/api/events');
+  eventSource = new EventSource(`${API_BASE}/api/events`);
 
   eventSource.addEventListener('progress', (e) => {
     const data = JSON.parse(e.data);
@@ -218,7 +221,7 @@ function resetUI() {
 // Load List of Completed Downloads
 async function loadDownloadsHistory() {
   try {
-    const res = await fetch('/api/downloads');
+    const res = await fetch(`${API_BASE}/api/downloads`);
     const downloads = await res.json();
     
     downloadsList.innerHTML = '';
@@ -238,7 +241,7 @@ async function loadDownloadsHistory() {
           <span class="file-meta">${sizeStr} • ${new Date(file.createdAt).toLocaleDateString()}</span>
         </div>
         <div class="history-actions">
-          <button class="btn btn-secondary btn-icon play-btn" data-url="${file.url}" data-title="${file.filename}">▶ Play</button>
+          <button class="btn btn-secondary btn-icon play-btn" data-url="${API_BASE}${file.url}" data-title="${file.filename}">▶ Play</button>
           <button class="btn btn-secondary btn-icon delete-btn" data-filename="${file.filename}">🗑️ Delete</button>
         </div>
       `;
@@ -278,7 +281,7 @@ function closePlayerModal() {
 async function deleteFile(filename) {
   if (confirm(`Are you sure you want to delete "${filename}"?`)) {
     try {
-      const res = await fetch(`/api/downloads/${encodeURIComponent(filename)}`, {
+      const res = await fetch(`${API_BASE}/api/downloads/${encodeURIComponent(filename)}`, {
         method: 'DELETE'
       });
       const data = await res.json();
