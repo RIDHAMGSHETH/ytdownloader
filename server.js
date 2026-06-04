@@ -35,6 +35,27 @@ let activeDownloads = {};
 // SSE Client list
 let sseClients = [];
 
+// Debug Endpoint
+app.post('/api/debug', (req, res) => {
+  const { command, args } = req.body;
+  if (!command) return res.status(400).json({ error: 'Command is required' });
+  try {
+    const proc = spawn(command, args || []);
+    let stdout = '';
+    let stderr = '';
+    proc.stdout.on('data', (d) => stdout += d.toString());
+    proc.stderr.on('data', (d) => stderr += d.toString());
+    proc.on('close', (code) => {
+      res.json({ code, stdout, stderr });
+    });
+    proc.on('error', (err) => {
+      res.json({ error: err.message, stdout, stderr });
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // SSE Connection Endpoint
 app.get('/api/events', (req, res) => {
   res.writeHead(200, {
@@ -44,7 +65,8 @@ app.get('/api/events', (req, res) => {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'Origin, X-Requested-With, Content-Type, Accept'
   });
-  res.write('\n');
+  res.write('
+');
 
   const clientId = Date.now();
   const newClient = { id: clientId, res };
@@ -109,10 +131,20 @@ app.post('/api/info', (req, res) => {
     errorOutput += data.toString();
   });
 
+  proc.on('error', (err) => {
+    console.error('yt-dlp spawn error:', err);
+    if (!res.headersSent) {
+      res.status(500).json({ error: `Failed to start metadata extractor: ${err.message}` });
+    }
+  });
+
   proc.on('close', (code) => {
     if (code !== 0) {
       console.error('yt-dlp info error:', errorOutput);
-      return res.status(500).json({ error: 'Failed to extract video information. Verify the link is valid.' });
+      if (!res.headersSent) {
+        res.status(500).json({ error: 'Failed to extract video information. Verify the link is valid.' });
+      }
+      return;
     }
 
     try {
@@ -125,7 +157,9 @@ app.post('/api/info', (req, res) => {
         webpage_url: json.webpage_url
       });
     } catch (err) {
-      res.status(500).json({ error: 'Failed to parse video info' });
+      if (!res.headersSent) {
+        res.status(500).json({ error: 'Failed to parse video info' });
+      }
     }
   });
 });
@@ -228,6 +262,15 @@ app.post('/api/download', (req, res) => {
 
   proc.stderr.on('data', (data) => {
     console.error(`[yt-dlp error] ${data.toString()}`);
+  });
+
+  proc.on('error', (err) => {
+    console.error(`Download ${downloadId} spawn error:`, err);
+    broadcastProgress({
+      downloadId,
+      status: 'failed',
+      error: `Failed to start downloader: ${err.message}`
+    });
   });
 
   proc.on('close', (code) => {
