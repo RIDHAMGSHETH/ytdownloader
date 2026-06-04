@@ -65,8 +65,7 @@ app.get('/api/events', (req, res) => {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'Origin, X-Requested-With, Content-Type, Accept'
   });
-  res.write('
-');
+  res.write('\n');
 
   const clientId = Date.now();
   const newClient = { id: clientId, res };
@@ -330,8 +329,8 @@ function formatDuration(seconds) {
 }
 
 app.listen(PORT, () => {
-  console.log(`\n==========================================`);
-  console.log(` YouTube Downloader Server running!`);
-  console.log(` Access URL: http://localhost:${PORT}`);
-  console.log(`==========================================\n`);
+  console.log('\n==========================================');
+  console.log(' YouTube Downloader Server running!');
+  console.log(' Access URL: http://localhost:' + PORT);
+  console.log('==========================================\n');
 });
